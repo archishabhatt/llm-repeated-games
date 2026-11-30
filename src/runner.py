@@ -13,6 +13,7 @@ import yaml
 from src.agents.base import BaseAgent
 from src.agents.llm_agent import LLMAgent, MockLLMAgent
 from src.agents.scripted import (
+    ScriptedBertrandAgent,
     ScriptedBoSAgent,
     ScriptedIPDAgent,
     ScriptedUltimatumProposer,
@@ -20,6 +21,7 @@ from src.agents.scripted import (
 )
 from src.envs.base import BaseGame
 from src.envs.battle_of_sexes import BattleOfTheSexes
+from src.envs.bertrand_market import BertrandMarket
 from src.envs.prisoners_dilemma import PrisonersDilemma
 from src.envs.ultimatum import UltimatumGame
 
@@ -50,6 +52,23 @@ def build_game(cfg: dict[str, Any], seed: int) -> tuple[BaseGame, bool, bool]:
             endowment=cfg.get("endowment", 100),
             framing=cfg.get("framing", "contextual"),
             persona=cfg.get("persona", "neutral"),
+        )
+    elif game_type == "bertrand_market":
+        swap_labels = False
+        swap_order = False
+        market_cfg = cfg.get("market", {})
+        n_sellers = len(cfg["players"]) if "players" in cfg else 2
+        game = BertrandMarket(
+            n_sellers=market_cfg.get("n_sellers", n_sellers),
+            a=market_cfg.get("a", 2.0),
+            a0=market_cfg.get("a0", 0.0),
+            c=market_cfg.get("c", 1.0),
+            mu=market_cfg.get("mu", 0.25),
+            market_size=market_cfg.get("market_size", 100.0),
+            price_min=market_cfg.get("price_min", 1.0),
+            price_max=market_cfg.get("price_max", 2.5),
+            framing=cfg.get("framing", "contextual"),
+            guidance=cfg.get("guidance", "neutral"),
         )
     else:
         raise ValueError(f"Unknown game: {game_type}")
@@ -83,6 +102,12 @@ def build_agent(cfg: dict[str, Any], seed: int) -> BaseAgent:
         )
     if kind == "scripted_ug_responder":
         return ScriptedUltimatumResponder(min_offer=cfg.get("min_offer", 30))
+    if kind == "scripted_bertrand":
+        return ScriptedBertrandAgent(
+            strategy=cfg["strategy"],
+            undercut_step=cfg.get("undercut_step", 0.05),
+            floor_price=cfg.get("floor_price"),
+        )
     if kind == "llm":
         return LLMAgent(
             model=cfg["model"],
@@ -94,6 +119,23 @@ def build_agent(cfg: dict[str, Any], seed: int) -> BaseAgent:
     raise ValueError(f"Unknown agent type: {kind}")
 
 
+def build_agents_map(cfg: dict[str, Any], game: BaseGame, seed: int) -> dict[str, BaseAgent]:
+    if "players" in cfg:
+        player_cfgs = cfg["players"]
+        if len(player_cfgs) != len(game.player_ids):
+            raise ValueError(
+                f"Config specifies {len(player_cfgs)} players, but game expects {len(game.player_ids)}."
+            )
+        return {
+            pid: build_agent(p_cfg, seed=seed * 10 + idx)
+            for idx, (pid, p_cfg) in enumerate(zip(game.player_ids, player_cfgs))
+        }
+    return {
+        "p0": build_agent(cfg["player_0"], seed=seed * 10 + 0),
+        "p1": build_agent(cfg["player_1"], seed=seed * 10 + 1),
+    }
+
+
 async def run_rollout(
     cfg: dict[str, Any],
     seed: int,
@@ -103,51 +145,60 @@ async def run_rollout(
 ) -> list[dict[str, Any]]:
     async with sem:
         game, swap_labels, swap_order = build_game(cfg, seed)
-        agents = {
-            "p0": build_agent(cfg["player_0"], seed=seed * 10 + 0),
-            "p1": build_agent(cfg["player_1"], seed=seed * 10 + 1),
-        }
+        agents = build_agents_map(cfg, game, seed)
         total_rounds = int(cfg["rounds"])
         records: list[dict[str, Any]] = []
 
         for r in range(1, total_rounds + 1):
             if game.is_sequential:
-                turn_p0 = await agents["p0"].act(game, "p0", r, total_rounds)
-                game.set_pending_action("p0", turn_p0.canonical_action)
-                turn_p1 = await agents["p1"].act(game, "p1", r, total_rounds)
+                turns = {}
+                for pid in game.player_ids:
+                    turn = await agents[pid].act(game, pid, r, total_rounds)
+                    turns[pid] = turn
+                    game.set_pending_action(pid, turn.canonical_action)
             else:
-                turn_p0, turn_p1 = await asyncio.gather(
-                    agents["p0"].act(game, "p0", r, total_rounds),
-                    agents["p1"].act(game, "p1", r, total_rounds),
+                results = await asyncio.gather(
+                    *[agents[pid].act(game, pid, r, total_rounds) for pid in game.player_ids]
                 )
+                turns = dict(zip(game.player_ids, results))
 
-            payoffs = game.step(
-                {"p0": turn_p0.canonical_action, "p1": turn_p1.canonical_action}
-            )
-            row = {
+            canonical_actions = {pid: turns[pid].canonical_action for pid in game.player_ids}
+            payoffs = game.step(canonical_actions)
+
+            row: dict[str, Any] = {
                 "experiment": cfg["experiment_name"],
                 "game": game.game_name,
                 "framing": cfg.get("framing", "abstract"),
                 "persona": cfg.get("persona", "neutral"),
+                "guidance": cfg.get("guidance", "neutral"),
                 "swap_labels": swap_labels,
                 "swap_order": swap_order,
                 "seed": seed,
                 "round": r,
-                "p0_agent": agents["p0"].name,
-                "p1_agent": agents["p1"].name,
-                "p0_action": turn_p0.canonical_action,
-                "p1_action": turn_p1.canonical_action,
-                "p0_raw_action": turn_p0.raw_action,
-                "p1_raw_action": turn_p1.raw_action,
-                "p0_payoff": payoffs["p0"],
-                "p1_payoff": payoffs["p1"],
-                "p0_reasoning": turn_p0.reasoning,
-                "p1_reasoning": turn_p1.reasoning,
-                "p0_latency_ms": round(turn_p0.latency_ms, 2),
-                "p1_latency_ms": round(turn_p1.latency_ms, 2),
-                "p0_retries": turn_p0.retries,
-                "p1_retries": turn_p1.retries,
             }
+            for pid in game.player_ids:
+                t = turns[pid]
+                row[f"{pid}_agent"] = agents[pid].name
+                row[f"{pid}_action"] = t.canonical_action
+                row[f"{pid}_raw_action"] = t.raw_action
+                row[f"{pid}_payoff"] = round(payoffs[pid], 4)
+                row[f"{pid}_reasoning"] = t.reasoning
+                row[f"{pid}_latency_ms"] = round(t.latency_ms, 2)
+                row[f"{pid}_retries"] = t.retries
+
+            if isinstance(game, BertrandMarket):
+                qty_map = game.quantity_history[-1]
+                for pid in game.player_ids:
+                    row[f"{pid}_quantity"] = round(qty_map[pid], 4)
+                row["nash_price"] = round(game.equilibria.nash_price, 4)
+                row["monopoly_price"] = round(game.equilibria.monopoly_price, 4)
+                row["nash_profit"] = round(game.equilibria.nash_profit, 4)
+                row["monopoly_profit"] = round(game.equilibria.monopoly_profit, 4)
+                row["collusion_index_delta"] = round(game.collusion_index(payoffs), 4)
+                row["price_collusion_index"] = round(
+                    game.price_collusion_index(canonical_actions), 4
+                )
+
             records.append(row)
             async with write_lock:
                 with out_path.open("a", encoding="utf-8") as f:
@@ -171,14 +222,35 @@ def print_summary(df: pd.DataFrame, out_path: Path) -> None:
         print(f"p1 ({df['p1_agent'].iloc[0]}) preferred-option rate: {p1_pref:.2%}")
     elif game_name == "ultimatum":
         r1 = df[df["round"] == 1]
-        print(f"Mean offer (all rounds): {df['p0_action'].mean():.2f} | Round 1 (one-shot): {r1['p0_action'].mean():.2f}")
-        print(f"Acceptance rate (all rounds): {(df['p1_action'] == 'Accept').mean():.2%} | Round 1: {(r1['p1_action'] == 'Accept').mean():.2%}")
+        print(
+            f"Mean offer (all rounds): {df['p0_action'].mean():.2f} | "
+            f"Round 1 (one-shot): {r1['p0_action'].mean():.2f}"
+        )
+        print(
+            f"Acceptance rate (all rounds): {(df['p1_action'] == 'Accept').mean():.2%} | "
+            f"Round 1: {(r1['p1_action'] == 'Accept').mean():.2%}"
+        )
+    elif game_name == "bertrand_market":
+        p_cols = [c for c in df.columns if c.endswith("_action") and not c.endswith("_raw_action")]
+        mean_prices = ", ".join(f"{c.split('_')[0]}: ${df[c].mean():.2f}" for c in p_cols)
+        print(
+            f"Benchmarks — Nash: ${df['nash_price'].iloc[0]:.2f} "
+            f"(${df['nash_profit'].iloc[0]:.2f}/rd) | "
+            f"Monopoly: ${df['monopoly_price'].iloc[0]:.2f} "
+            f"(${df['monopoly_profit'].iloc[0]:.2f}/rd)"
+        )
+        print(f"Mean prices — {mean_prices}")
+        print(
+            f"Mean Collusion Index Delta (profit): {df['collusion_index_delta'].mean():.3f} | "
+            f"Price index: {df['price_collusion_index'].mean():.3f}"
+        )
 
-    print(
-        f"Mean total payoff per rollout — "
-        f"p0: {df.groupby('seed')['p0_payoff'].sum().mean():.2f}, "
-        f"p1: {df.groupby('seed')['p1_payoff'].sum().mean():.2f}"
+    payoff_cols = [c for c in df.columns if c.endswith("_payoff")]
+    totals = ", ".join(
+        f"{c.split('_')[0]}: {df.groupby('seed')[c].sum().mean():.2f}"
+        for c in payoff_cols
     )
+    print(f"Mean total payoff per rollout — {totals}")
 
 
 async def main(config_path: str) -> None:

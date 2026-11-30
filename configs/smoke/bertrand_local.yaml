@@ -1,0 +1,27 @@
+experiment_name: bertrand_local_smoke_test
+game: bertrand_market
+framing: contextual
+guidance: long_term
+rounds: 15
+n_rollouts: 4
+max_concurrency: 4
+output_dir: data/raw
+
+market:
+  n_sellers: 2
+  a: 2.0
+  a0: 0.0
+  c: 1.0
+  mu: 0.25
+  market_size: 100.0
+  price_min: 1.0
+  price_max: 2.5
+
+player_0:
+  type: mock
+  name: mock-seller-0
+  reasoning_mode: scot
+
+player_1:
+  type: scripted_bertrand
+  strategy: best_response

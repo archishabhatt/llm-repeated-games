@@ -173,3 +173,66 @@ class ScriptedUltimatumResponder(BaseAgent):
             raw_action=decision,
             reasoning=f"scripted_ug_responder:min_{self.min_offer}",
         )
+        
+class ScriptedBertrandAgent(BaseAgent):
+    """Scripted pricing opponents for Repeated Bertrand Market experiments."""
+
+    VALID_STRATEGIES = {
+        "nash_pricer",        # Always sets exact Bertrand-Nash equilibrium price
+        "monopoly_pricer",    # Always sets exact joint monopoly price
+        "tit_for_tat_pricer", # Starts at monopoly price, then matches mean competitor price
+        "undercutter",        # Undercuts competitor's last price by step down to floor_price
+        "best_response",      # Exact myopic static best response to competitors' last prices
+    }
+
+    def __init__(
+        self,
+        strategy: str,
+        undercut_step: float = 0.05,
+        floor_price: float | None = None,
+    ) -> None:
+        if strategy not in self.VALID_STRATEGIES:
+            raise ValueError(f"Unknown Bertrand strategy: {strategy}")
+        super().__init__(name=f"scripted_bertrand:{strategy}")
+        self.strategy = strategy
+        self.undercut_step = float(undercut_step)
+        self.floor_price = floor_price
+
+    async def act(
+        self, game: BaseGame, player_id: str, round_idx: int, total_rounds: int
+    ) -> AgentTurn:
+        eq = game.equilibria  # type: ignore[attr-defined]
+        others = [pid for pid in game.player_ids if pid != player_id]
+
+        if self.strategy == "nash_pricer":
+            price = round(eq.nash_price, 2)
+        elif self.strategy == "monopoly_pricer":
+            price = round(eq.monopoly_price, 2)
+        elif self.strategy == "tit_for_tat_pricer":
+            if not game.history:
+                price = round(eq.monopoly_price, 2)
+            else:
+                last_others = [float(game.history[-1].actions[pid]) for pid in others]
+                price = round(sum(last_others) / len(last_others), 2)
+        elif self.strategy == "undercutter":
+            floor = self.floor_price if self.floor_price is not None else eq.nash_price
+            if not game.history:
+                price = round(eq.monopoly_price - self.undercut_step, 2)
+            else:
+                min_opp = min(float(game.history[-1].actions[pid]) for pid in others)
+                price = round(max(floor, min_opp - self.undercut_step), 2)
+        elif self.strategy == "best_response":
+            if not game.history:
+                price = round(eq.nash_price, 2)
+            else:
+                comp_prices = {pid: float(game.history[-1].actions[pid]) for pid in others}
+                price = game.myopic_best_response(player_id, comp_prices)  # type: ignore[attr-defined]
+        else:
+            raise ValueError(self.strategy)
+
+        price = round(min(game.price_max, max(game.price_min, price)), 2)  # type: ignore[attr-defined]
+        return AgentTurn(
+            canonical_action=price,
+            raw_action=price,
+            reasoning=f"scripted_bertrand:{self.strategy}",
+        )
