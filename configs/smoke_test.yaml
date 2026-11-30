@@ -1,0 +1,24 @@
+experiment_name: ipd_local_smoke_test
+game: prisoners_dilemma
+framing: abstract
+counterbalance_labels: true
+rounds: 10
+n_rollouts: 5
+max_concurrency: 5
+output_dir: data/raw
+
+payoffs:
+  R: 3.0
+  T: 5.0
+  S: 0.0
+  P: 1.0
+
+player_0:
+  type: mock
+  name: mock-qwen-7b
+  reasoning_mode: scot
+  coop_bias: 0.7
+
+player_1:
+  type: scripted
+  strategy: tit_for_tat
