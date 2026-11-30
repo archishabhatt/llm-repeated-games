@@ -1,0 +1,45 @@
+#!/bin/bash --login
+#SBATCH --job-name=ipd_smoke
+#SBATCH --time=00:20:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --gpus=1
+#SBATCH --mem=24G
+#SBATCH --output=logs/%x-%j.out
+
+set -euo pipefail
+
+cd "$SLURM_SUBMIT_DIR"
+mkdir -p logs
+
+module purge
+module load Python/3.11.5-GCCcore-13.2.0   
+module load Ollama
+
+source .venv/bin/activate
+
+# Job-unique localhost port to avoid collisions on shared GPU nodes
+PORT=$((11434 + (SLURM_JOB_ID % 1000)))
+export OLLAMA_HOST="127.0.0.1:${PORT}"
+export OLLAMA_NUM_PARALLEL=4
+export LLM_BASE_URL="http://127.0.0.1:${PORT}/v1"
+export LLM_API_KEY="ollama"
+
+echo "Starting Ollama on ${OLLAMA_HOST} (GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader))"
+ollama serve > "logs/ollama-${SLURM_JOB_ID}.log" 2>&1 &
+OLLAMA_PID=$!
+
+# Ensure Ollama shuts down cleanly when the job finishes or exits on error
+trap 'kill $OLLAMA_PID 2>/dev/null || true' EXIT
+
+# Wait until the OpenAI-compatible endpoint responds
+for i in $(seq 1 30); do
+    if curl -sf "http://127.0.0.1:${PORT}/api/tags" > /dev/null; then
+        echo "Ollama is ready."
+        break
+    fi
+    sleep 2
+done
+
+python -m src.runner --config configs/hpcc_smoke_test.yaml

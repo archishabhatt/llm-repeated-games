@@ -1,0 +1,26 @@
+experiment_name: ipd_hpcc_smoke_test
+game: prisoners_dilemma
+framing: abstract
+counterbalance_labels: true
+rounds: 10
+n_rollouts: 4
+max_concurrency: 4
+output_dir: data/raw
+
+payoffs:
+  R: 3.0
+  T: 5.0
+  S: 0.0
+  P: 1.0
+
+player_0:
+  type: llm
+  name: qwen2.5:7b
+  reasoning_mode: scot
+  temperature: 0.7
+  max_tokens: 256
+  use_json_schema: true
+
+player_1:
+  type: scripted
+  strategy: tit_for_tat
