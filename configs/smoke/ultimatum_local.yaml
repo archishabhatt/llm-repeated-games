@@ -1,0 +1,18 @@
+experiment_name: ultimatum_local_smoke_test
+game: ultimatum
+framing: contextual
+persona: neutral
+endowment: 100
+rounds: 5
+n_rollouts: 4
+max_concurrency: 4
+output_dir: data/raw
+
+player_0:
+  type: mock
+  name: mock-proposer
+  reasoning_mode: cot
+
+player_1:
+  type: scripted_ug_responder
+  min_offer: 30

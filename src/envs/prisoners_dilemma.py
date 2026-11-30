@@ -15,17 +15,20 @@ DEFAULT_PAYOFFS = {
 
 class PrisonersDilemma(BaseGame):
     game_name = "prisoners_dilemma"
+    is_sequential = False
 
     def __init__(
         self,
         payoffs: dict[str, float] | None = None,
         framing: str = "abstract",
         swap_labels: bool = False,
+        swap_order: bool = False,
     ) -> None:
         super().__init__()
         self.player_ids = ["p0", "p1"]
         self.framing = framing
         self.swap_labels = swap_labels
+        self.swap_order = swap_order
 
         if payoffs is None:
             self.payoff_matrix = dict(DEFAULT_PAYOFFS)
@@ -50,16 +53,18 @@ class PrisonersDilemma(BaseGame):
 
     def valid_display_actions(self, player_id: str) -> list[str]:
         opts = [self._c2d["C"], self._c2d["D"]]
-        return list(reversed(opts)) if self.swap_labels else opts
+        return list(reversed(opts)) if self.swap_order else opts
 
     def parse_action(self, player_id: str, raw_action: Any) -> str:
         cleaned = str(raw_action).strip().lower()
+        if cleaned.startswith("option "):
+            cleaned = cleaned[len("option ") :].strip()
         if cleaned in self._d2c:
             return self._d2c[cleaned]
         raise ValueError(
             f"Invalid action '{raw_action}'. Expected one of {self.valid_display_actions(player_id)}."
         )
-
+        
     def step(self, canonical_actions: dict[str, Any]) -> dict[str, float]:
         a0, a1 = canonical_actions["p0"], canonical_actions["p1"]
         if (a0, a1) not in self.payoff_matrix:

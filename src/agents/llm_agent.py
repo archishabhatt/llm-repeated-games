@@ -16,7 +16,7 @@ from src.envs.base import BaseGame
 
 class ActionSchema(BaseModel):
     reasoning: str = ""
-    action: Union[str, float]
+    action: Union[str, int, float]
 
 
 class MockLLMAgent(BaseAgent):
@@ -47,7 +47,10 @@ class MockLLMAgent(BaseAgent):
         _ = game.render_round_prompt(player_id, round_idx, total_rounds)
 
         valid = game.valid_display_actions(player_id)
-        chosen_display = valid[0] if self._rng.random() < self.coop_bias else valid[-1]
+        if valid:
+            chosen_display = valid[0] if self._rng.random() < self.coop_bias else valid[-1]
+        else:
+            chosen_display = game.sample_mock_action(player_id, self._rng)
         payload = json.dumps(
             {
                 "reasoning": f"Mock reasoning in mode={self.reasoning_mode} for round {round_idx}.",
@@ -152,9 +155,9 @@ class LLMAgent(BaseAgent):
                     {
                         "role": "user",
                         "content": (
-                            f"Invalid output ({exc}). Respond ONLY with valid JSON matching "
-                            f'{{"reasoning": "...", "action": "<CHOICE>"}} where action is one of '
-                            f"{game.valid_display_actions(player_id)}."
+                                    f"Invalid output ({exc}). Respond ONLY with valid JSON matching "
+                                    f'{{"reasoning": "...", "action": <CHOICE>}} where action is '
+                                    f"{game.action_format_hint(player_id)}."
                         ),
                     }
                 )

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import random
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -15,16 +16,35 @@ class RoundRecord:
 class BaseGame(ABC):
     game_name: str
     player_ids: list[str]
+    is_sequential: bool = False
 
     def __init__(self) -> None:
         self.history: list[RoundRecord] = []
+        self.pending_actions: dict[str, Any] = {}
 
     def reset(self) -> None:
         self.history = []
+        self.pending_actions = {}
+
+    def set_pending_action(self, player_id: str, canonical_action: Any) -> None:
+        """Store an in-round move for sequential games (e.g., Ultimatum Proposer)."""
+        self.pending_actions[player_id] = canonical_action
+
+    def clear_pending_actions(self) -> None:
+        self.pending_actions = {}
 
     @abstractmethod
     def valid_display_actions(self, player_id: str) -> list[str]:
-        """List of valid action labels presented to the agent."""
+        """List of valid action labels presented to the agent (empty if continuous/numeric)."""
+
+    def action_format_hint(self, player_id: str) -> str:
+        """Human-readable valid-action constraint used in prompts and retry messages."""
+        return f"one of {self.valid_display_actions(player_id)}"
+
+    def sample_mock_action(self, player_id: str, rng: random.Random) -> Any:
+        """Return a valid displayed action for local MockLLMAgent smoke tests."""
+        valid = self.valid_display_actions(player_id)
+        return rng.choice(valid)
 
     @abstractmethod
     def parse_action(self, player_id: str, raw_action: Any) -> Any:

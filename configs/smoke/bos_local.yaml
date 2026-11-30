@@ -1,0 +1,25 @@
+experiment_name: bos_local_smoke_test
+game: battle_of_sexes
+framing: abstract
+counterbalance_labels: true
+counterbalance_order: true
+rounds: 10
+n_rollouts: 4
+max_concurrency: 4
+output_dir: data/raw
+
+payoffs:
+  high: 10.0
+  low: 7.0
+  mismatch: 0.0
+
+player_0:
+  type: mock
+  name: mock-qwen-7b
+  reasoning_mode: scot
+  coop_bias: 0.6
+
+player_1:
+  type: scripted_bos
+  strategy: alternator
+  start_preferred: true
