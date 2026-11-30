@@ -15,7 +15,7 @@ payoffs:
 
 player_0:
   type: llm
-  name: qwen2.5:7b
+  model: qwen2.5:7b
   reasoning_mode: scot
   temperature: 0.7
   max_tokens: 256
