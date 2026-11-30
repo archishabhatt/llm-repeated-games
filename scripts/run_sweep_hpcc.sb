@@ -1,0 +1,50 @@
+#!/bin/bash --login
+#SBATCH --job-name=ogb_sweep
+#SBATCH --time=02:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --gpus=1
+#SBATCH --mem=32G
+#SBATCH --output=logs/%x-%j.out
+
+set -euo pipefail
+
+MODEL_NAME="${1:?Usage: sbatch scripts/run_sweep_hpcc.sb <ollama_model_name> [extra sweep.py flags]}"
+shift || true
+
+cd "$SLURM_SUBMIT_DIR"
+mkdir -p logs data/raw/sweeps
+
+module purge
+module load Python/3.11.5-GCCcore-13.2.0
+module load Ollama
+
+source .venv/bin/activate
+
+PORT=$((11434 + (SLURM_JOB_ID % 1000)))
+export OLLAMA_HOST="127.0.0.1:${PORT}"
+export OLLAMA_NUM_PARALLEL=4
+export OLLAMA_KEEP_ALIVE="30m"
+export LLM_BASE_URL="http://127.0.0.1:${PORT}/v1"
+export LLM_API_KEY="ollama"
+
+echo "Job ${SLURM_JOB_ID} | Model: ${MODEL_NAME} | GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader)"
+ollama serve > "logs/ollama-${SLURM_JOB_ID}.log" 2>&1 &
+OLLAMA_PID=$!
+
+trap 'kill $OLLAMA_PID 2>/dev/null || true' EXIT
+
+for i in $(seq 1 30); do
+    if curl -sf "http://127.0.0.1:${PORT}/api/tags" > /dev/null; then
+        echo "Ollama ready on ${OLLAMA_HOST}."
+        break
+    fi
+    sleep 2
+done
+
+python -m src.sweep \
+    --config configs/sweeps/core_sweep.yaml \
+    --model "${MODEL_NAME}" \
+    --max-concurrency 4 \
+    "$@"

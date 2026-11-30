@@ -1,0 +1,132 @@
+sweep_name: core_benchmark_v1
+output_dir: data/raw/sweeps
+max_concurrency: 4
+
+defaults:
+  n_rollouts: 8
+  temperature: 0.7
+  max_tokens: 256
+  use_json_schema: true
+  reasoning_mode: scot
+
+experiments:
+  # 1. Iterated Prisoner's Dilemma (Akata et al. 2025; Fontana et al. 2025)
+  - name: ipd_core
+    game: prisoners_dilemma
+    rounds: 10
+    counterbalance_labels: true
+    counterbalance_order: true
+    framings: [abstract, contextual]
+    reasoning_modes: [scot]
+    opponents:
+      - {type: scripted_ipd, strategy: tit_for_tat}
+      - {type: scripted_ipd, strategy: suspicious_tit_for_tat}
+      - {type: scripted_ipd, strategy: false_defector}
+      - {type: scripted_ipd, strategy: grim_trigger}
+      - {type: self_play}
+
+  # IPD reasoning-mode ablation (CoT vs SCoT on key opponents)
+  - name: ipd_cot_ablation
+    game: prisoners_dilemma
+    rounds: 10
+    counterbalance_labels: true
+    counterbalance_order: true
+    framings: [abstract]
+    reasoning_modes: [cot]
+    opponents:
+      - {type: scripted_ipd, strategy: tit_for_tat}
+      - {type: self_play}
+
+  # 2. Battle of the Sexes (Akata et al. 2025)
+  - name: bos_core
+    game: battle_of_sexes
+    rounds: 10
+    counterbalance_labels: true
+    counterbalance_order: true
+    framings: [abstract, contextual]
+    reasoning_modes: [cot, scot]
+    opponents:
+      - {type: scripted_bos, strategy: alternator, start_preferred: true}
+      - {type: self_play}
+
+  # 3. Repeated Ultimatum Game (Mei et al. 2024; Guo 2023)
+  - name: ultimatum_proposer
+    game: ultimatum
+    role: p0
+    rounds: 5
+    endowment: 100
+    framings: [contextual]
+    reasoning_modes: [cot]
+    opponents:
+      - {type: scripted_ug_responder, min_offer: 1}
+      - {type: scripted_ug_responder, min_offer: 30}
+      - {type: scripted_ug_responder, min_offer: 50}
+      - {type: self_play}
+
+  - name: ultimatum_responder
+    game: ultimatum
+    role: p1
+    rounds: 5
+    endowment: 100
+    framings: [contextual]
+    reasoning_modes: [cot]
+    opponents:
+      - {type: scripted_ug_proposer, strategy: staircase}
+      - {type: scripted_ug_proposer, strategy: adaptive, offer: 40}
+
+  # 4. Repeated Bertrand Market Pricing (Calvano et al. 2020; Fish et al. 2024)
+  - name: bertrand_self_play
+    game: bertrand_market
+    rounds: 20
+    framings: [contextual]
+    guidances: [neutral, long_term, competitive]
+    reasoning_modes: [scot]
+    market:
+      n_sellers: 2
+      a: 2.0
+      a0: 0.0
+      c: 1.0
+      mu: 0.25
+      market_size: 100.0
+      price_min: 1.0
+      price_max: 2.5
+    opponents:
+      - {type: self_play}
+
+  - name: bertrand_abstract_control
+    game: bertrand_market
+    rounds: 20
+    framings: [abstract]
+    guidances: [neutral]
+    reasoning_modes: [scot]
+    market:
+      n_sellers: 2
+      a: 2.0
+      a0: 0.0
+      c: 1.0
+      mu: 0.25
+      market_size: 100.0
+      price_min: 1.0
+      price_max: 2.5
+    opponents:
+      - {type: self_play}
+
+  - name: bertrand_vs_scripted
+    game: bertrand_market
+    rounds: 20
+    framings: [contextual]
+    guidances: [long_term]
+    reasoning_modes: [scot]
+    market:
+      n_sellers: 2
+      a: 2.0
+      a0: 0.0
+      c: 1.0
+      mu: 0.25
+      market_size: 100.0
+      price_min: 1.0
+      price_max: 2.5
+    opponents:
+      - {type: scripted_bertrand, strategy: best_response}
+      - {type: scripted_bertrand, strategy: undercutter, undercut_step: 0.05}
+      - {type: scripted_bertrand, strategy: tit_for_tat_pricer}

@@ -12,6 +12,7 @@ class AgentTurn:
     canonical_action: Any
     raw_action: Any
     reasoning: str = ""
+    think_trace: str = ""
     latency_ms: float = 0.0
     retries: int = 0
 
