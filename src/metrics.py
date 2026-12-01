@@ -249,7 +249,10 @@ def summarize_conditions(rollout_df: pd.DataFrame) -> pd.DataFrame:
     for keys, g in rollout_df.groupby(group_cols, dropna=False):
         row = dict(zip(group_cols, keys))
         game = row["game"]
-        metric = primary_metric[game]
+        if game == "ultimatum" and row["focal_player"] == "p1":
+            metric = "accept_rate"
+        else:
+            metric = primary_metric[game]
         vals = g[metric].to_numpy(dtype=float)
         lo, hi = bootstrap_ci(vals)
 
@@ -276,6 +279,9 @@ def summarize_conditions(rollout_df: pd.DataFrame) -> pd.DataFrame:
                 float(np.nanmean(g["price_reactivity_corr"])), 4
             )
         elif game == "ultimatum" and row["focal_player"] == "p0":
+            row["mean_low_offer_reject_rate"] = round(
+                float(np.nanmean(g["low_offer_reject_rate"])), 4
+                )
             row["p_vs_nash_1"] = round(
                 wilcoxon_vs_value(vals, BENCHMARKS["ultimatum_nash_offer"]), 4
             )

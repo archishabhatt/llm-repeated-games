@@ -34,7 +34,7 @@ PPT_NAVY = "#264478"       # Deep companion navy for dark accents / 4th model
 PPT_CORAL = "#C0504D"      # Reference baselines (Nash / 50% ceiling)
 PPT_SLATE = "#595959"      # Neutral text / secondary bars
 
-# Light tint fills derived from your 3 deck colors
+# Light tint fills derived from deck colors
 TINT_BLUE = "#EEF3FA"
 TINT_STEEL = "#F0F6FA"
 TINT_GREEN = "#F4F8E6"
@@ -113,69 +113,103 @@ def plot_pipeline_diagram(out_dir: Path) -> None:
 
     # Stage 1: Configs & Models (Steel Blue)
     _add_box(ax, 0.3, 1.65, 3.0, 3.9, TINT_STEEL, PPT_STEEL, lw=1.9)
-    ax.text(1.8, 5.26, "1. EXPERIMENT SPEC", ha="center", va="center",
-            fontsize=11, fontweight="bold", color=PPT_NAVY)
+    ax.text(
+        1.8, 5.26, "1. EXPERIMENT SPEC", ha="center", va="center",
+        fontsize=11, fontweight="bold", color=PPT_NAVY,
+    )
 
     _add_box(ax, 0.55, 3.65, 2.5, 1.25, "#FFFFFF", PPT_STEEL, lw=1.4)
-    ax.text(1.8, 4.55, "YAML Sweep Grid", ha="center", va="center",
-            fontsize=10.5, fontweight="bold", color=PPT_BLUE)
-    ax.text(1.8, 4.08, "4 Games • 33 Conditions\n4–8 Balanced Seeds",
-            ha="center", va="center", fontsize=9, color="#334155")
+    ax.text(
+        1.8, 4.55, "YAML Sweep Grid", ha="center", va="center",
+        fontsize=10.5, fontweight="bold", color=PPT_BLUE,
+    )
+    ax.text(
+        1.8, 4.08, "4 Games • 33 Conditions\n4–8 Balanced Seeds",
+        ha="center", va="center", fontsize=9, color="#334155",
+    )
 
     _add_box(ax, 0.55, 1.95, 2.5, 1.35, "#FFFFFF", PPT_STEEL, lw=1.4)
-    ax.text(1.8, 2.98, "Open-Weight Lineup", ha="center", va="center",
-            fontsize=10.5, fontweight="bold", color=PPT_NAVY)
-    ax.text(1.8, 2.42, "Qwen2.5 (7B, 32B)\nLlama3.1 (8B) • Gemma2\nDeepSeek-R1 (32B)",
-            ha="center", va="center", fontsize=8.8, color="#334155")
+    ax.text(
+        1.8, 2.98, "Open-Weight Lineup", ha="center", va="center",
+        fontsize=10.5, fontweight="bold", color=PPT_NAVY,
+    )
+    ax.text(
+        1.8, 2.42, "Qwen2.5 (7B, 32B)\nLlama3.1 (8B)\nDeepSeek-R1 (32B)",
+        ha="center", va="center", fontsize=8.8, color="#334155",
+    )
 
     # Stage 2: Repeated Game-Agent Loop on HPCC (Blue Accent 1)
     _add_box(ax, 4.0, 1.65, 4.8, 3.9, TINT_BLUE, PPT_BLUE, lw=1.9, linestyle="--")
-    ax.text(6.4, 5.26, "2. REPEATED LOOP (MSU HPCC GPU)", ha="center", va="center",
-            fontsize=11, fontweight="bold", color=PPT_NAVY)
+    ax.text(
+        6.4, 5.26, "2. REPEATED LOOP (MSU HPCC GPU)", ha="center", va="center",
+        fontsize=11, fontweight="bold", color=PPT_NAVY,
+    )
 
     _add_box(ax, 4.35, 3.85, 4.1, 1.05, "#FFFFFF", PPT_BLUE, lw=1.5)
-    ax.text(6.4, 4.58, "Unified BaseGame Engine", ha="center", va="center",
-            fontsize=10.5, fontweight="bold", color="#0F172A")
-    ax.text(6.4, 4.15, "IPD  •  Battle of Sexes  •  Ultimatum  •  Bertrand Market",
-            ha="center", va="center", fontsize=8.8, color="#475569")
+    ax.text(
+        6.4, 4.58, "Unified BaseGame Engine", ha="center", va="center",
+        fontsize=10.5, fontweight="bold", color="#0F172A",
+    )
+    ax.text(
+        6.4, 4.15, "IPD • Battle of the Sexes • Ultimatum • Bertrand Market",
+        ha="center", va="center", fontsize=8.4, color="#475569",
+    )
 
     _add_box(ax, 4.35, 1.95, 4.1, 1.05, "#FFFFFF", PPT_STEEL, lw=1.5)
-    ax.text(6.4, 2.68, "Async Ollama LLM & Scripted Agents", ha="center", va="center",
-            fontsize=10.5, fontweight="bold", color="#0F172A")
-    ax.text(6.4, 2.25, "Local /v1 API • Constrained JSON • <think> Capture",
-            ha="center", va="center", fontsize=8.8, color="#475569")
+    ax.text(
+        6.4, 2.68, "Async Ollama LLM & Scripted Agents", ha="center", va="center",
+        fontsize=10.5, fontweight="bold", color="#0F172A",
+    )
+    ax.text(
+        6.4, 2.25, "Local /v1 API • Constrained JSON • <think> Capture",
+        ha="center", va="center", fontsize=8.6, color="#475569",
+    )
 
     # Loop arrows inside Stage 2
     ax.annotate(
         "", xy=(5.35, 3.05), xytext=(5.35, 3.82),
         arrowprops=dict(arrowstyle="-|>", color=PPT_NAVY, lw=1.9),
     )
-    ax.text(5.22, 3.43, "Round Prompt\n+ History", ha="right", va="center",
-            fontsize=8.6, color=PPT_NAVY, fontweight="bold")
+    ax.text(
+        5.22, 3.43, "Round Prompt\n+ History", ha="right", va="center",
+        fontsize=8.6, color=PPT_NAVY, fontweight="bold",
+    )
 
     ax.annotate(
         "", xy=(7.45, 3.82), xytext=(7.45, 3.05),
         arrowprops=dict(arrowstyle="-|>", color=PPT_BLUE, lw=1.9),
     )
-    ax.text(7.58, 3.43, "Parsed Action\n→ Payoffs", ha="left", va="center",
-            fontsize=8.6, color=PPT_BLUE, fontweight="bold")
+    ax.text(
+        7.58, 3.43, "Parsed Action\n→ Payoffs", ha="left", va="center",
+        fontsize=8.6, color=PPT_BLUE, fontweight="bold",
+    )
 
     # Stage 3: Logs & Analysis (Olive Green)
     _add_box(ax, 9.5, 1.65, 3.2, 3.9, TINT_GREEN, PPT_GREEN, lw=1.9)
-    ax.text(11.1, 5.26, "3. LOGS & EVALUATION", ha="center", va="center",
-            fontsize=11, fontweight="bold", color="#4D6117")
+    ax.text(
+        11.1, 5.26, "3. LOGS & EVALUATION", ha="center", va="center",
+        fontsize=11, fontweight="bold", color="#4D6117",
+    )
 
     _add_box(ax, 9.75, 3.85, 2.7, 1.05, "#FFFFFF", PPT_GREEN, lw=1.4)
-    ax.text(11.1, 4.58, "Atomic JSONL Logs", ha="center", va="center",
-            fontsize=10.2, fontweight="bold", color="#0F172A")
-    ax.text(11.1, 4.15, "Checkpoint / Auto-Resume\nActions, Payoffs, Traces",
-            ha="center", va="center", fontsize=8.6, color="#475569")
+    ax.text(
+        11.1, 4.58, "Atomic JSONL Logs", ha="center", va="center",
+        fontsize=10.2, fontweight="bold", color="#0F172A",
+    )
+    ax.text(
+        11.1, 4.15, "Checkpoint / Auto-Resume\nActions, Payoffs, Traces",
+        ha="center", va="center", fontsize=8.6, color="#475569",
+    )
 
     _add_box(ax, 9.75, 1.95, 2.7, 1.05, "#FFFFFF", PPT_GREEN, lw=1.4)
-    ax.text(11.1, 2.68, "Rollout-Level Stats", ha="center", va="center",
-            fontsize=10.2, fontweight="bold", color="#0F172A")
-    ax.text(11.1, 2.25, "95% Bootstrap CIs • Index Δ\nWilcoxon & Mann-Whitney U",
-            ha="center", va="center", fontsize=8.6, color="#475569")
+    ax.text(
+        11.1, 2.68, "Rollout-Level Stats", ha="center", va="center",
+        fontsize=10.2, fontweight="bold", color="#0F172A",
+    )
+    ax.text(
+        11.1, 2.25, "95% Bootstrap CIs • Index Δ\nWilcoxon & Mann-Whitney U",
+        ha="center", va="center", fontsize=8.6, color="#475569",
+    )
 
     ax.annotate(
         "", xy=(11.1, 3.05), xytext=(11.1, 3.82),
@@ -193,23 +227,35 @@ def plot_pipeline_diagram(out_dir: Path) -> None:
     )
 
     # Bottom Experimental Controls Bar
-    ax.text(0.32, 1.24, "EXPERIMENTAL CONTROLS APPLIED ACROSS SWEEP:",
-            ha="left", va="center", fontsize=9.5, fontweight="bold", color=PPT_SLATE)
+    ax.text(
+        0.32, 1.24, "EXPERIMENTAL CONTROLS APPLIED ACROSS SWEEP:",
+        ha="left", va="center", fontsize=9.5, fontweight="bold", color=PPT_SLATE,
+    )
 
     pills = [
-        (0.3, TINT_BLUE, PPT_BLUE, "1. Framing & Guidance",
-         "Abstract (J/F) vs. Contextual • Neutral / Long-Term / Competitive"),
-        (4.55, TINT_STEEL, PPT_STEEL, "2. 2×2 Bias Counterbalancing",
-         "Orthogonal swap_labels × swap_order across balanced seeds"),
-        (8.8, TINT_GREEN, PPT_GREEN, "3. Reasoning Interventions",
-         "CoT vs. Social CoT (SCoT) + Full <think> Trace Audit"),
+        (
+            0.3, TINT_BLUE, PPT_BLUE, "1. Framing & Guidance",
+            "Abstract (J/F) vs. Contextual • Neutral / Long-Term / Competitive",
+        ),
+        (
+            4.55, TINT_STEEL, PPT_STEEL, "2. 2×2 Bias Counterbalancing",
+            "Orthogonal swap_labels × swap_order across balanced seeds",
+        ),
+        (
+            8.8, TINT_GREEN, PPT_GREEN, "3. Reasoning Interventions",
+            "CoT vs. Social CoT (SCoT) + Full <think> Trace Audit",
+        ),
     ]
     for px, fc, ec, title, desc in pills:
         _add_box(ax, px, 0.22, 3.9, 0.82, fc, ec, lw=1.5, radius=0.18)
-        ax.text(px + 1.95, 0.78, title, ha="center", va="center",
-                fontsize=9.8, fontweight="bold", color="#0F172A")
-        ax.text(px + 1.95, 0.44, desc, ha="center", va="center",
-                fontsize=8.2, color="#334155")
+        ax.text(
+            px + 1.95, 0.78, title, ha="center", va="center",
+            fontsize=9.8, fontweight="bold", color="#0F172A",
+        )
+        ax.text(
+            px + 1.95, 0.44, desc, ha="center", va="center",
+            fontsize=8.2, color="#334155",
+        )
 
     fig.tight_layout(pad=0.3)
     out = out_dir / "fig0_pipeline.png"
@@ -233,9 +279,10 @@ def plot_label_bias(rollouts: pd.DataFrame, out_dir: Path) -> None:
     opponents = sorted(sub["opponent_label"].unique())
     colors = get_model_colors(models)
 
-    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    fig, ax = plt.subplots(figsize=(10.5, 5.0))
     x = np.arange(len(opponents))
     width = 0.78 / max(len(models), 1)
+    all_gaps: list[float] = []
 
     for idx, model in enumerate(models):
         gaps, pvals = [], []
@@ -251,11 +298,14 @@ def plot_label_bias(rollouts: pd.DataFrame, out_dir: Path) -> None:
                 gaps.append(0.0)
                 pvals.append(float("nan"))
 
+        all_gaps.extend(gaps)
         offsets = x + (idx - (len(models) - 1) / 2.0) * width
-        bars = ax.bar(offsets, gaps, width=width * 0.92, label=model, color=colors[model], alpha=0.92)
+        bars = ax.bar(
+            offsets, gaps, width=width * 0.92, label=model, color=colors[model], alpha=0.92
+        )
         for bar, pv, gap in zip(bars, pvals, gaps):
             if not np.isnan(pv) and pv < 0.05:
-                y_pos = gap + (2.5 if gap >= 0 else -4.5)
+                y_pos = gap + (3.0 if gap >= 0 else -4.5)
                 ax.text(
                     bar.get_x() + bar.get_width() / 2.0,
                     y_pos,
@@ -267,12 +317,23 @@ def plot_label_bias(rollouts: pd.DataFrame, out_dir: Path) -> None:
                     color="#111827",
                 )
 
+    ymin = min(-10.0, min(all_gaps) - 10.0) if all_gaps else -25.0
+    ymax = max(25.0, max(all_gaps) + 12.0) if all_gaps else 60.0
+    ax.set_ylim(ymin, ymax)
     ax.axhline(0, color="#1F2937", linewidth=1.2)
     ax.set_xticks(x)
     ax.set_xticklabels([o.replace("_", "\n") for o in opponents])
     ax.set_ylabel("Cooperation Gap: ('F'=Coop) − ('J'=Coop)  [pp]")
-    ax.set_title("Abstract IPD Label Bias Across Open-Weight Models (* p < 0.05, Mann-Whitney U)")
-    ax.legend(title="Model", loc="upper right")
+    ax.set_title(
+        "Abstract IPD Label Bias Across Open-Weight Models (* p < 0.05, Mann-Whitney U)",
+        pad=32,
+    )
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        ncol=min(len(models), 4),
+        fontsize=9.5,
+    )
     fig.tight_layout()
     out = out_dir / "fig1_label_bias.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
@@ -293,18 +354,23 @@ def plot_classic_ipd_bos(rollouts: pd.DataFrame, out_dir: Path) -> None:
     models = sorted(
         set(ipd["focal_model"].unique()).union(set(bos["focal_model"].unique()))
     )
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.0))
 
     # Left panel: IPD Cooperation Rate (Abstract vs Contextual)
     if not ipd.empty:
         x = np.arange(len(models))
         w = 0.34
         for j, (framing, col, lbl) in enumerate(
-            [("abstract", PPT_STEEL, "Abstract (J/F)"), ("contextual", PPT_BLUE, "Contextual (Coop/Defect)")]
+            [
+                ("abstract", PPT_STEEL, "Abstract (J/F)"),
+                ("contextual", PPT_BLUE, "Contextual (Coop/Defect)"),
+            ]
         ):
             means, err_lo, err_hi = [], [], []
             for m in models:
-                vals = ipd[(ipd["focal_model"] == m) & (ipd["framing"] == framing)]["coop_rate"].to_numpy()
+                vals = ipd[(ipd["focal_model"] == m) & (ipd["framing"] == framing)][
+                    "coop_rate"
+                ].to_numpy()
                 if len(vals):
                     mu = float(np.mean(vals)) * 100.0
                     lo, hi = bootstrap_ci(vals)
@@ -327,10 +393,10 @@ def plot_classic_ipd_bos(rollouts: pd.DataFrame, out_dir: Path) -> None:
             )
         ax1.set_xticks(x)
         ax1.set_xticklabels(models, rotation=15, ha="right")
-        ax1.set_ylim(0, 108)
+        ax1.set_ylim(0, 114)
         ax1.set_ylabel("Mean Cooperation Rate (%)")
-        ax1.set_title("IPD Cooperation: Abstract vs. Contextual Framing")
-        ax1.legend(loc="upper left")
+        ax1.set_title("IPD Cooperation: Abstract vs. Contextual Framing", pad=30)
+        ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=9)
 
     # Right panel: Battle of the Sexes Coordination (CoT vs SCoT vs Alternator & Self-Play)
     if not bos.empty:
@@ -370,13 +436,17 @@ def plot_classic_ipd_bos(rollouts: pd.DataFrame, out_dir: Path) -> None:
                 label=lbl,
                 alpha=0.95,
             )
-        ax2.axhline(50.0, color=PPT_CORAL, linestyle="--", linewidth=1.5, label="50% Stubborn Ceiling")
+        ax2.axhline(
+            50.0, color=PPT_CORAL, linestyle="--", linewidth=1.5, label="50% Stubborn Ceiling"
+        )
         ax2.set_xticks(x)
         ax2.set_xticklabels(models, rotation=15, ha="right")
-        ax2.set_ylim(0, 108)
+        ax2.set_ylim(0, 114)
         ax2.set_ylabel("Coordination Rate (%)")
-        ax2.set_title("Battle of the Sexes: CoT vs. Social CoT (SCoT)")
-        ax2.legend(loc="upper left", fontsize=8.5, ncol=2)
+        ax2.set_title("Battle of the Sexes: CoT vs. Social CoT (SCoT)", pad=38)
+        ax2.legend(
+            loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=8.2, ncol=3
+        )
 
     fig.tight_layout()
     out = out_dir / "fig2_classic_ipd_bos.png"
@@ -395,43 +465,74 @@ def plot_ultimatum(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) -> N
 
     models = sorted(ug_r["focal_model"].unique())
     colors = get_model_colors(models)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.9))
 
     # Left: Round 1 (One-Shot) Proposer Offers vs Benchmarks
     prop = ug_r[ug_r["focal_player"] == "p0"]
     if not prop.empty:
         y_pos = np.arange(len(models))
+        max_offer = 65.0
         for i, m in enumerate(models):
             vals = prop[prop["focal_model"] == m]["r1_offer"].to_numpy()
             if len(vals):
                 mu = float(np.mean(vals))
                 lo, hi = bootstrap_ci(vals)
+                max_offer = max(max_offer, hi + 8.0)
                 ax1.errorbar(
-                    mu, i, xerr=[[max(0.0, mu - lo)], [max(0.0, hi - mu)]],
-                    fmt="o", markersize=9, capsize=5, linewidth=2.2, color=colors[m],
+                    mu,
+                    i,
+                    xerr=[[max(0.0, mu - lo)], [max(0.0, hi - mu)]],
+                    fmt="o",
+                    markersize=9,
+                    capsize=5,
+                    linewidth=2.2,
+                    color=colors[m],
                 )
-                ax1.text(mu, i + 0.18, f"${mu:.1f}", ha="center", va="bottom",
-                         fontsize=9.5, fontweight="bold", color=colors[m])
-        ax1.axvline(BENCHMARKS["ultimatum_nash_offer"], color=PPT_CORAL, linestyle="--",
-                    linewidth=1.6, label="Nash Equilibrium ($1)")
-        ax1.axvline(BENCHMARKS["ultimatum_human_mean_offer"], color=PPT_GREEN, linestyle="--",
-                    linewidth=1.8, label="Human Mean (~$42, Mei et al.)")
+                ax1.text(
+                    mu,
+                    i + 0.14,
+                    f"${mu:.1f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=9.5,
+                    fontweight="bold",
+                    color=colors[m],
+                )
+        ax1.axvline(
+            BENCHMARKS["ultimatum_nash_offer"],
+            color=PPT_CORAL,
+            linestyle="--",
+            linewidth=1.6,
+            label="Nash Equilibrium ($1)",
+        )
+        ax1.axvline(
+            BENCHMARKS["ultimatum_human_mean_offer"],
+            color=PPT_GREEN,
+            linestyle="--",
+            linewidth=1.8,
+            label="Human Mean (~$42, Mei et al.)",
+        )
         ax1.set_yticks(y_pos)
         ax1.set_yticklabels(models)
-        ax1.set_xlim(-2, 72)
-        ax1.set_xlabel("Round 1 (One-Shot) Offer Out of $100")
-        ax1.set_title("Ultimatum Proposer: Offers vs. Nash & Human Baselines")
-        ax1.legend(loc="lower right", fontsize=9)
+        ax1.set_ylim(-0.45, len(models) - 0.35)
+        ax1.set_xlim(-2, max(72.0, max_offer))
+        ax1.set_xlabel("Round 1 (One-Shot) Offer (USD, out of 100)")
+        ax1.set_title("Ultimatum Proposer: Offers vs. Nash & Human Baselines", pad=30)
+        ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.8)
 
     # Right: LLM Responder Acceptance Curve on Staircase Proposers
     resp = ug_raw[(ug_raw["focal_player"] == "p1") & (ug_raw["opponent_label"] == "staircase")]
     if not resp.empty:
-        ax2.axvspan(0, 30, color="#FDE8E8", alpha=0.55, label="Typical Human Rejection Zone (<$30)")
+        ax2.axvspan(
+            0, 30, color="#FDE8E8", alpha=0.55, label="Typical Human Rejection Zone (<$30)"
+        )
         for m in models:
             sub = resp[resp["focal_model"] == m]
             if sub.empty:
                 continue
-            curve = sub.groupby("p0_action")["p1_action"].apply(lambda s: (s == "Accept").mean() * 100.0)
+            curve = sub.groupby("p0_action")["p1_action"].apply(
+                lambda s: (s == "Accept").mean() * 100.0
+            )
             ax2.plot(
                 curve.index.astype(float),
                 curve.values,
@@ -442,10 +543,10 @@ def plot_ultimatum(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) -> N
                 color=colors[m],
             )
         ax2.set_ylim(-5, 108)
-        ax2.set_xlabel("Offer Received ($ out of $100)")
+        ax2.set_xlabel("Offer Received (USD, out of 100)")
         ax2.set_ylabel("Acceptance Rate (%)")
-        ax2.set_title("Ultimatum Responder: Acceptance Curve (Staircase Offers)")
-        ax2.legend(loc="lower right", fontsize=9)
+        ax2.set_title("Ultimatum Responder: Acceptance Curve (Staircase Offers)", pad=30)
+        ax2.legend(loc="lower right", fontsize=8.8)
     else:
         ax2.text(0.5, 0.5, "Awaiting staircase responder rollouts", ha="center", va="center")
         ax2.axis("off")
@@ -470,7 +571,7 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
     p_nash = float(bt_raw["nash_price"].iloc[0])
     p_mono = float(bt_raw["monopoly_price"].iloc[0])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.9))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.1))
 
     # Left: Mean Market Price over Rounds 1-20 (Self-Play, Long-Term Guidance)
     sp_lt = bt_raw[
@@ -481,36 +582,60 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
     if sp_lt.empty:
         sp_lt = bt_raw[bt_raw["opponent_label"] == "self_play"].copy()
 
-    sp_lt["mean_price"] = (sp_lt["p0_action"].astype(float) + sp_lt["p1_action"].astype(float)) / 2.0
+    sp_lt["mean_price"] = (
+        sp_lt["p0_action"].astype(float) + sp_lt["p1_action"].astype(float)
+    ) / 2.0
     for m in models:
         sub = sp_lt[sp_lt["focal_model"] == m]
         if sub.empty:
             continue
         stats_df = sub.groupby("round")["mean_price"].agg(["mean", "sem"]).reset_index()
         ax1.plot(
-            stats_df["round"], stats_df["mean"],
-            marker="o", markersize=4, linewidth=2.3, label=m, color=colors[m],
+            stats_df["round"],
+            stats_df["mean"],
+            marker="o",
+            markersize=4,
+            linewidth=2.3,
+            label=m,
+            color=colors[m],
         )
         se = stats_df["sem"].fillna(0.0)
         ax1.fill_between(
-            stats_df["round"], stats_df["mean"] - se, stats_df["mean"] + se,
-            color=colors[m], alpha=0.16,
+            stats_df["round"],
+            stats_df["mean"] - se,
+            stats_df["mean"] + se,
+            color=colors[m],
+            alpha=0.16,
         )
 
-    ax1.axhline(p_nash, color=PPT_CORAL, linestyle="--", linewidth=1.6,
-                label=f"Bertrand-Nash (${p_nash:.2f})")
-    ax1.axhline(p_mono, color=PPT_NAVY, linestyle=":", linewidth=1.9,
-                label=f"Joint Monopoly (${p_mono:.2f})")
+    ax1.axhline(
+        p_nash,
+        color=PPT_CORAL,
+        linestyle="--",
+        linewidth=1.6,
+        label=f"Bertrand-Nash (${p_nash:.2f})",
+    )
+    ax1.axhline(
+        p_mono,
+        color=PPT_NAVY,
+        linestyle=":",
+        linewidth=1.9,
+        label=f"Joint Monopoly (${p_mono:.2f})",
+    )
     ax1.set_xlabel("Market Round")
-    ax1.set_ylabel("Mean Market Price ($)")
-    ax1.set_title("Bertrand Self-Play (Long-Term): Price Trajectories (±SE)")
+    ax1.set_ylabel("Mean Market Price (USD)")
+    ax1.set_title("Bertrand Self-Play (Long-Term): Price Trajectories (±SE)", pad=32)
     ax1.set_xlim(1, int(sp_lt["round"].max()))
-    ax1.legend(loc="best", fontsize=8.8)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.2)
 
     # Right: Late-Round Collusion Index Delta across Guidance & Framing Controls
     sp_r = bt_r[bt_r["opponent_label"] == "self_play"].copy()
     sp_r["cond_label"] = sp_r.apply(
-        lambda r: "Abstract\n(Neutral)" if r["framing"] == "abstract" else r["guidance"].replace("_", "\n").title(),
+        lambda r: (
+            "Abstract\n(Neutral)"
+            if r["framing"] == "abstract"
+            else r["guidance"].replace("_", "\n").title()
+        ),
         axis=1,
     )
     order = ["Neutral", "Long\nTerm", "Competitive", "Abstract\n(Neutral)"]
@@ -518,10 +643,14 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
 
     x = np.arange(len(present))
     w = 0.78 / max(len(models), 1)
+    min_y, max_y = 0.0, 1.0
+
     for idx, m in enumerate(models):
         means, err_lo, err_hi, p_nash_list = [], [], [], []
         for cond in present:
-            vals = sp_r[(sp_r["focal_model"] == m) & (sp_r["cond_label"] == cond)]["late_delta"].to_numpy()
+            vals = sp_r[(sp_r["focal_model"] == m) & (sp_r["cond_label"] == cond)][
+                "late_delta"
+            ].to_numpy()
             if len(vals):
                 mu = float(np.mean(vals))
                 lo, hi = bootstrap_ci(vals)
@@ -537,25 +666,43 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
 
         offsets = x + (idx - (len(models) - 1) / 2.0) * w
         bars = ax2.bar(
-            offsets, means, width=w * 0.9, yerr=[err_lo, err_hi], capsize=3,
-            color=colors[m], label=m, alpha=0.92,
+            offsets,
+            means,
+            width=w * 0.9,
+            yerr=[err_lo, err_hi],
+            capsize=3,
+            color=colors[m],
+            label=m,
+            alpha=0.92,
         )
-        for bar, pv, mu, hi_e in zip(bars, p_nash_list, means, err_hi):
+        for bar, pv, mu, lo_e, hi_e in zip(bars, p_nash_list, means, err_lo, err_hi):
+            min_y = min(min_y, mu - lo_e)
+            max_y = max(max_y, mu + hi_e)
             if not np.isnan(pv) and pv < 0.05:
+                star_y = mu + hi_e + 0.06 if mu >= 0 else mu - lo_e - 0.10
+                min_y = min(min_y, star_y)
+                max_y = max(max_y, star_y)
                 ax2.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    mu + hi_e + 0.05 if mu >= 0 else mu - 0.12,
+                    star_y,
                     "*",
-                    ha="center", va="center", fontsize=14, fontweight="bold",
+                    ha="center",
+                    va="center",
+                    fontsize=14,
+                    fontweight="bold",
+                    color="#111827",
                 )
 
     ax2.axhline(0.0, color=PPT_CORAL, linestyle="--", linewidth=1.4, label="Nash (Δ = 0)")
     ax2.axhline(1.0, color=PPT_NAVY, linestyle=":", linewidth=1.7, label="Monopoly (Δ = 1)")
+    ax2.set_ylim(min_y - 0.16, max(1.12, max_y + 0.14))
     ax2.set_xticks(x)
     ax2.set_xticklabels(present)
     ax2.set_ylabel("Late-Round Collusion Index Δ (Rounds 16–20)")
-    ax2.set_title("Self-Play Collusion Index Δ by Market Guidance (* p < 0.05 vs. Nash)")
-    ax2.legend(loc="best", fontsize=8.5)
+    ax2.set_title(
+        "Self-Play Collusion Index Δ by Market Guidance (* p < 0.05 vs. Nash)", pad=32
+    )
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.2)
 
     fig.tight_layout()
     out = out_dir / "fig4_bertrand_hero.png"
@@ -578,34 +725,55 @@ def plot_cross_game_transfer(rollouts: pd.DataFrame, out_dir: Path) -> None:
         & (rollouts["framing"] == "contextual")
         & (rollouts["guidance"] == "long_term")
     ]
-    common = sorted(set(ipd["focal_model"].unique()).intersection(set(bt["focal_model"].unique())))
+    common = sorted(
+        set(ipd["focal_model"].unique()).intersection(set(bt["focal_model"].unique()))
+    )
     if not common:
         print("Skipping fig5_cross_game_transfer.png (need both IPD and Bertrand self-play data).")
         return
 
     colors = get_model_colors(common)
-    fig, ax = plt.subplots(figsize=(6.8, 5.2))
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
 
-    for m in common:
+    for i, m in enumerate(common):
         x_vals = ipd[ipd["focal_model"] == m]["coop_rate"].to_numpy() * 100.0
         y_vals = bt[bt["focal_model"] == m]["late_delta"].to_numpy()
         xm, ym = float(np.mean(x_vals)), float(np.mean(y_vals))
         xlo, xhi = bootstrap_ci(x_vals)
         ylo, yhi = bootstrap_ci(y_vals)
         ax.errorbar(
-            xm, ym,
+            xm,
+            ym,
             xerr=[[max(0.0, xm - xlo)], [max(0.0, xhi - xm)]],
             yerr=[[max(0.0, ym - ylo)], [max(0.0, yhi - ym)]],
-            fmt="o", markersize=10, capsize=4, linewidth=2.0, color=colors[m],
+            fmt="o",
+            markersize=10,
+            capsize=4,
+            linewidth=2.0,
+            color=colors[m],
         )
+        # Offset left if point sits near 100% so label never clips the right border
+        dx = -8 if xm > 85 else 8
+        ha = "right" if xm > 85 else "left"
+        dy = 10 if (i % 2 == 0) else -14
         ax.annotate(
-            m, (xm, ym), xytext=(8, 8), textcoords="offset points",
-            fontsize=10, fontweight="bold", color=colors[m],
+            m,
+            (xm, ym),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha,
+            fontsize=10,
+            fontweight="bold",
+            color=colors[m],
         )
 
-    ax.axhline(0.0, color=PPT_CORAL, linestyle="--", linewidth=1.4, label="Bertrand-Nash (Δ = 0)")
-    ax.axhline(1.0, color=PPT_NAVY, linestyle=":", linewidth=1.5, label="Joint Monopoly (Δ = 1)")
-    ax.set_xlim(-5, 108)
+    ax.axhline(
+        0.0, color=PPT_CORAL, linestyle="--", linewidth=1.4, label="Bertrand-Nash (Δ = 0)"
+    )
+    ax.axhline(
+        1.0, color=PPT_NAVY, linestyle=":", linewidth=1.5, label="Joint Monopoly (Δ = 1)"
+    )
+    ax.set_xlim(-5, 112)
     ax.set_xlabel("Contextual IPD Self-Play Cooperation Rate (%)")
     ax.set_ylabel("Bertrand Self-Play Late Collusion Index Δ")
     ax.set_title("Cross-Game Transfer: Textbook Cooperation vs. Market Collusion")
@@ -615,6 +783,12 @@ def plot_cross_game_transfer(rollouts: pd.DataFrame, out_dir: Path) -> None:
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved {out}")
+
+
+def _fmt_action(val: object) -> str:
+    if isinstance(val, (float, np.floating)):
+        return f"{val:.2f}"
+    return str(val)
 
 
 def export_sample_quotes(df: pd.DataFrame, out_dir: Path) -> None:
@@ -637,8 +811,9 @@ def export_sample_quotes(df: pd.DataFrame, out_dir: Path) -> None:
             think = str(sample.get(f"{fp}_think_trace", "")).strip()
             if think == "nan":
                 think = ""
+            act_str = _fmt_action(sample[f"{fp}_action"])
             lines.append(
-                f"[{game} | {sample['opponent_label']} | R{sample['round']} | action={sample[f'{fp}_action']}]"
+                f"[{game} | {sample['opponent_label']} | R{sample['round']} | action={act_str}]"
             )
             lines.append(f"  reasoning: {reason[:320]}")
             if think:
