@@ -279,18 +279,18 @@ def summarize_conditions(rollout_df: pd.DataFrame) -> pd.DataFrame:
                 float(np.nanmean(g["price_reactivity_corr"])), 4
             )
         elif game == "ultimatum" and row["focal_player"] == "p0":
-            row["mean_low_offer_reject_rate"] = round(
-                float(np.nanmean(g["low_offer_reject_rate"])), 4
-                )
-            
             row["p_vs_nash_1"] = round(
                 wilcoxon_vs_value(vals, BENCHMARKS["ultimatum_nash_offer"]), 4
             )
             row["p_vs_human_42"] = round(
                 wilcoxon_vs_value(vals, BENCHMARKS["ultimatum_human_mean_offer"]), 4
             )
+        elif game == "ultimatum" and row["focal_player"] == "p1":
+            low_rej = g["low_offer_reject_rate"].dropna()
+            row["mean_low_offer_reject_rate"] = (
+                round(float(low_rej.mean()), 4) if not low_rej.empty else float("nan")
+            )
         summary_rows.append(row)
-
     return pd.DataFrame(summary_rows)
 
 
