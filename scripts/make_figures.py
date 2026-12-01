@@ -134,7 +134,7 @@ def plot_pipeline_diagram(out_dir: Path) -> None:
         fontsize=10.5, fontweight="bold", color=PPT_NAVY,
     )
     ax.text(
-        1.8, 2.42, "Qwen2.5 (7B, 32B)\nLlama3.1 (8B)\nDeepSeek-R1 (32B)",
+        1.8, 2.42, "Qwen2.5 (7B, 32B)\nLlama3.1 (8B)\nGemma2 (27B)",
         ha="center", va="center", fontsize=8.8, color="#334155",
     )
 
