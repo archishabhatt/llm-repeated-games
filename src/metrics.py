@@ -282,6 +282,7 @@ def summarize_conditions(rollout_df: pd.DataFrame) -> pd.DataFrame:
             row["mean_low_offer_reject_rate"] = round(
                 float(np.nanmean(g["low_offer_reject_rate"])), 4
                 )
+            
             row["p_vs_nash_1"] = round(
                 wilcoxon_vs_value(vals, BENCHMARKS["ultimatum_nash_offer"]), 4
             )
