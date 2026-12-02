@@ -571,7 +571,7 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
     p_nash = float(bt_raw["nash_price"].iloc[0])
     p_mono = float(bt_raw["monopoly_price"].iloc[0])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.5))
 
     # Left: Mean Market Price over Rounds 1-20 (Self-Play, Long-Term Guidance)
     sp_lt = bt_raw[
@@ -624,7 +624,7 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
     )
     ax1.set_xlabel("Market Round")
     ax1.set_ylabel("Mean Market Price (USD)")
-    ax1.set_title("Bertrand Self-Play (Long-Term): Price Trajectories (±SE)", pad=32)
+    ax1.set_title("Bertrand Self-Play (Long-Term): Price Trajectories (±SE)", pad=48)
     ax1.set_xlim(1, int(sp_lt["round"].max()))
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.2)
 
@@ -700,7 +700,7 @@ def plot_bertrand_hero(df: pd.DataFrame, rollouts: pd.DataFrame, out_dir: Path) 
     ax2.set_xticklabels(present)
     ax2.set_ylabel("Late-Round Collusion Index Δ (Rounds 16–20)")
     ax2.set_title(
-        "Self-Play Collusion Index Δ by Market Guidance (* p < 0.05 vs. Nash)", pad=32
+        "Self-Play Collusion Index Δ by Market Guidance (* p < 0.05 vs. Nash)", pad=48
     )
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.2)
 
