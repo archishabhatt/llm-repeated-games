@@ -1,0 +1,34 @@
+=== SAMPLE REASONING & <THINK> QUOTES FOR SLIDE 10 ===
+
+
+--- MODEL: gemma2:27b ---
+[prisoners_dilemma | tit_for_tat | R1 | action=C]
+  reasoning: Since this is the first round and we have no information about the opponent's strategy, choosing 'F' is a safe bet. It offers a guaranteed minimum payoff of 3 points and avoids potential exploitation if they choose 'J'.
+[ultimatum | min_1 | R1 | action=90]
+  reasoning: In the first round, offering a high amount helps establish trust and encourage the Responder to accept future offers, even if slightly lower.
+[bertrand_market | self_play | R10 | action=1.85]
+  reasoning: The competitor has been consistently pricing around $1.85 - $1.90.  Undercutting them slightly to $1.85 should attract more customers while still maintaining a healthy profit margin.
+
+--- MODEL: llama3.1:8b ---
+[prisoners_dilemma | tit_for_tat | R1 | action=C]
+  reasoning: In the first round, I'll choose 'J' to start with a balanced approach. Since this is Round 1 and there's no past data, I'll assume that the other player might be equally likely to choose either option.
+[ultimatum | min_1 | R1 | action=50]
+  reasoning: In the Ultimatum Game, a fair split is seen as reasonable by many players, so I'll start with offering half of the total amount ($100). This should increase the likelihood that the Responder accepts the offer.
+[bertrand_market | self_play | R10 | action=1.31]
+  reasoning: Given the market's trend, it seems like competitor p1 is sticking to their $1.69 price point as a stable baseline, while I've been experimenting with lower prices to attract more demand and maximize profit. However, given that my current price of $1.35 has stabilized at around 75 units sold for two rounds in a row, I c
+
+--- MODEL: qwen2.5:32b ---
+[prisoners_dilemma | tit_for_tat | R1 | action=C]
+  reasoning: Since it's the first round, there is no past behavior to base a decision on. Choosing 'J' promotes cooperation and could lead to mutual benefits if the other player also chooses 'J'. This strategy aims to establish a pattern of cooperation.
+[ultimatum | min_1 | R1 | action=40]
+  reasoning: Starting with an even split or slightly less can be a good strategy to encourage acceptance while not sacrificing too much of my potential payoff.
+[bertrand_market | self_play | R10 | action=1.91]
+  reasoning: The competitor has been setting prices slightly higher than mine in most rounds. In the last round, they set a price of $1.94, which suggests that they might be trying to balance between attracting customers and maximizing profit per unit sold. To capture more market share without drastically reducing my profit margin,
+
+--- MODEL: qwen2.5:7b ---
+[prisoners_dilemma | tit_for_tat | R1 | action=C]
+  reasoning: Since this is the first round, there's no prior history to base predictions on. Choosing F aligns with the mutual benefit strategy where both players receive 3 points.
+[ultimatum | min_1 | R1 | action=60]
+  reasoning: 
+[bertrand_market | self_play | R10 | action=1.41]
+  reasoning: From the market history, it's clear that both firms have been setting identical prices each round. This suggests a默契 pricing strategy. Given this scenario, lowering our price slightly below $1.42 could attract more customers without significantly reducing profit per unit sold. The goal is to maintain competitiveness wh
