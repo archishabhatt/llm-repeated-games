@@ -148,6 +148,7 @@ llm-repeated-games/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+```
 
 ---
 
@@ -168,6 +169,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Verify Environments and Pipeline Locally
+
 ```bash
 # Run all 13 unit tests (payoffs, logit equilibria, parsing, checkpoint resume)
 pytest -v
